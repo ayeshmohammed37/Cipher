@@ -93,9 +93,19 @@ public:
 
         for (int j{0}; j < m_square.at(row).size(); j++) {
           if (m_square.at(row).at(i) == currentChar) {
-            
+            col = i;
+            break;
           }
         }
+        
+        const char originalChar{
+          gsl::narrow_cast<const char>('A' + col)
+        };
+
+        plainTxt += (
+          lower ? std::tolower(originalChar) : originalChar
+        );
+        
       }
       else {
         plainTxt += currentChar;

@@ -72,47 +72,109 @@ public:
     return cipherTxt;
   }
 
-  std::string decrypt(std::string_view cipherTxt, std::string_view secretKey) {
-    checkKey(secretKey);
+/////////
+// decrypt has a problem
+/////////
 
-    std::string plainTxt{};
-    size_t keyIndex{0};
+  // std::string decrypt(std::string_view cipherTxt, std::string_view secretKey) {
+  //   checkKey(secretKey);
 
-    for (size_t i{0}; i < cipherTxt.size(); i++) {
-      bool lower{std::islower(cipherTxt.at(i)) ? true : false};
+  //   std::string plainTxt{};
+  //   size_t keyIndex{0};
+
+  //   for (size_t i{0}; i < cipherTxt.size(); i++) {
+  //     bool lower{std::islower(cipherTxt.at(i)) ? true : false};
       
-      const char currentChar{
-        gsl::narrow_cast<const char>(std::toupper(cipherTxt.at(i)))
-      };
+  //     const char currentChar{
+  //       gsl::narrow_cast<const char>(std::toupper(cipherTxt.at(i)))
+  //     };
       
-      if (currentChar >= 'A' && currentChar <= 'Z') {
-        const int row{std::toupper(secretKey.at(keyIndex)) - 'A'};
-        keyIndex = (keyIndex + 1) % secretKey.size();
-
-        int col{-1};
-
-        for (int j{0}; j < m_square.at(row).size(); j++) {
-          if (m_square.at(row).at(i) == currentChar) {
-            col = i;
-            break;
-          }
-        }
+  //     if (currentChar >= 'A' && currentChar <= 'Z') {
         
-        const char originalChar{
-          gsl::narrow_cast<const char>('A' + col)
-        };
+  //       const int row{std::toupper(secretKey.at(keyIndex)) - 'A'};
+  //       keyIndex = (keyIndex + 1) % secretKey.size();
 
-        plainTxt += (
-          lower ? std::tolower(originalChar) : originalChar
-        );
+  //       int col{-1};
 
+  //       for (int j{0}; j < m_square.at(row).size(); j++) {
+  //         if (m_square.at(row).at(j) == currentChar) {
+  //           col = j;
+  //           break;
+  //         }
+  //       }
+        
+  //       const char originalChar{
+  //         gsl::narrow_cast<const char>('A' + col)
+  //       };
+
+  //       plainTxt += (
+  //         lower ? std::tolower(originalChar) : originalChar
+  //       );
+
+  //     }
+  //     else {
+  //       plainTxt += currentChar;
+  //     }
+  //   }
+  //   return plainTxt;
+  // }
+
+  std::string decrypt(
+      std::string_view ciphertext, std::string_view secret) {
+
+      checkKey(secret); // ensure secret key contains only letters
+
+      std::string plaintext{}; // stores unencrypted text
+      size_t keyIndex{0}; // current letter index in secret key
+
+      for (size_t i{0}; i < ciphertext.size(); ++i) {
+         // determine whether character at i is lowercase so we can 
+         // place a corresponding lowercase letter in plainText
+         const bool lower{std::islower(ciphertext.at(i)) ? true : false};
+
+         // convert currentChar to uppercase; for uppercase 
+         // letters and non-letters the character remains the same
+         const char currentChar{gsl::narrow_cast<const char>(
+            std::toupper(ciphertext.at(i)))};
+
+         // if current is a letter decrypt it
+         if ('A' <= currentChar && currentChar <= 'Z') {
+            // to get the row index in the Vigen�re square, select the 
+            // character at keyIndex in the secret key, convert it to 
+            // uppercase and subtract 'A' from it
+            const int row{std::toupper(secret.at(keyIndex)) - 'A'};
+
+            // increment the keyIndex, ensuring that it is  
+            // reset to 0 if keyIndex reaches secret.size()
+            keyIndex = (keyIndex + 1) % secret.size();
+
+            // column in the Vigen�re square
+            int column{-1};
+
+            // find currentChar's column in Vigen�re square's current row
+            for (int i{0}; i < m_square.at(row).size(); ++i) {
+               if (m_square.at(row).at(i) == currentChar) {
+                  column = i;
+                  break;
+               }
+            }
+
+            // determine original character  
+            const char originalChar{
+               gsl::narrow_cast<const char>('A' + column)};
+
+            // add originalChar to plaintext in the correct case
+            plaintext +=
+               (lower ? std::tolower(originalChar) : originalChar);
+         }
+         else {
+            plaintext += currentChar; // add non-letter to plaintext
+         }
       }
-      else {
-        plainTxt += currentChar;
-      }
-    }
-    return plainTxt;
-  }
+
+      return plaintext; // return the unencrypted text
+   }
+//////////////////////
 
 private:
   // size of rows and columns of vigenere square
@@ -131,42 +193,3 @@ private:
   }
 };
 
-/*
-   A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z
-A  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z
-B  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A
-C  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B
-D  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C
-E  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D
-F  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E
-G  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F
-H  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G
-I  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H
-J  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I
-K  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J
-L  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K
-M  M  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L
-N  N  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M
-O  O  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N
-P  P  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O
-Q  Q  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P
-R  R  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q
-S  S  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R
-T  T  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S
-U  U  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T
-V  V  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U
-W  W  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V
-X  X  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W
-Y  Y  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X
-Z  Z  A  B  C  D  E  F  G  H  I  J  K  L  M  N  O  P  Q  R  S  T  U  V  W  X  Y
-
-XMWUJBVYHXZ
-Welcome to encryption
-
-
-Welcome to encryption
-XMWUJBV YH XZXMWUJBVY
-Tqh
-
-m_square[X][W]
-*/

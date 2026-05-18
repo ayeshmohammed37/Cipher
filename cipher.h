@@ -51,8 +51,8 @@ public:
       
       // if current character is letter; encrypt it
       if (currentChar >= 'A' && currentChar <= 'Z') {
-        const int row{std::toupper(secretKey.at(keyIndex)) - 'A'}
-        keyIndex = (keyIndex + 1) % KeyIndex.size();
+        const int row{std::toupper(secretKey.at(keyIndex)) - 'A'};
+        keyIndex = (keyIndex + 1) % secretKey.size();
 
         const int col{currentChar - 'A'};
         const char cipherChar = m_square.at(row).at(col);
@@ -82,11 +82,11 @@ public:
       bool lower{std::islower(cipherTxt.at(i)) ? true : false};
       
       const char currentChar{
-        gsl::narrow_cast<const char>(std::toupper(cipherTxt.at(i)));
+        gsl::narrow_cast<const char>(std::toupper(cipherTxt.at(i)))
       };
       
       if (currentChar >= 'A' && currentChar <= 'Z') {
-        const int row{std::toupper(secretKey.at(keyIndx)) - 'A'};
+        const int row{std::toupper(secretKey.at(keyIndex)) - 'A'};
         keyIndex = (keyIndex + 1) % secretKey.size();
 
         int col{-1};
@@ -105,12 +105,13 @@ public:
         plainTxt += (
           lower ? std::tolower(originalChar) : originalChar
         );
-        
+
       }
       else {
         plainTxt += currentChar;
       }
     }
+    return plainTxt;
   }
 
 private:

@@ -28,7 +28,80 @@ public:
       m_square.at(row) = alphabet;
     }
   }
-  
+
+  std::string encrypt(std::string_view plainTxt, std::string_view secretKey) {
+    // ensure secret key contains only letters
+    checkKey(secretKey);
+
+    // stores rncrypted txt
+    std::string cipherTxt;
+    // current letter index in secretKey
+    size_t keyIndex{0};
+    
+    // iterate through each character in plaintext
+    for (size_t i{0}; i < plainTxt.length(); i++) {
+      // check if current letter is lower
+      bool lower{std::islower(plainTxt.at(i)) ? true : false};
+
+      // convert current character into uppercase; for 
+      // uppercase and non-letters the characters remains the same
+      const char currentChar{gsl::narrow_cast<const char>(
+        std::toupper(plainTxt.at(i))
+      )};
+      
+      // if current character is letter; encrypt it
+      if (currentChar >= 'A' && currentChar <= 'Z') {
+        const int row{std::toupper(secretKey.at(keyIndex)) - 'A'}
+        keyIndex = (keyIndex + 1) % KeyIndex.size();
+
+        const int col{currentChar - 'A'};
+        const char cipherChar = m_square.at(row).at(col);
+
+        cipherTxt += (
+          lower ? std::tolower(cipherChar) : cipherChar
+        );
+
+      }
+      else {
+        // add non-letter currentChar into cipherTxt
+        cipherTxt += currentChar;
+      }
+
+    }
+
+    return cipherTxt;
+  }
+
+  std::string decrypt(std::string_view cipherTxt, std::string_view secretKey) {
+    checkKey(secretKey);
+
+    std::string plainTxt{};
+    size_t keyIndex{0};
+
+    for (size_t i{0}; i < cipherTxt.size(); i++) {
+      bool lower{std::islower(cipherTxt.at(i)) ? true : false};
+      
+      const char currentChar{
+        gsl::narrow_cast<const char>(std::toupper(cipherTxt.at(i)));
+      };
+      
+      if (currentChar >= 'A' && currentChar <= 'Z') {
+        const int row{std::toupper(secretKey.at(keyIndx)) - 'A'};
+        keyIndex = (keyIndex + 1) % secretKey.size();
+
+        int col{-1};
+
+        for (int j{0}; j < m_square.at(row).size(); j++) {
+          if (m_square.at(row).at(i) == currentChar) {
+            
+          }
+        }
+      }
+      else {
+        plainTxt += currentChar;
+      }
+    }
+  }
 
 private:
   // size of rows and columns of vigenere square
